@@ -3,6 +3,7 @@
 import { HelpCircle, BarChart2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HintProvider } from './hint-provider';
+import { ThemeToggle } from '@/components/theme-toggle';
 import type { LetterStatus } from '@/lib/types';
 
 type HeaderProps = {
@@ -15,20 +16,21 @@ type HeaderProps = {
 
 export function Header({ onHelpClick, onStatsClick, ...hintProps }: HeaderProps) {
   return (
-    <header className="flex items-center justify-between w-full max-w-lg mx-auto p-4 border-b-2">
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" onClick={onHelpClick} aria-label="How to play">
-          <HelpCircle />
+    <header className="flex items-center justify-between w-full max-w-lg mx-auto border-b">
+      <div className="flex items-center gap-1">
+        <Button variant="ghost" size="sm" onClick={onHelpClick} aria-label="How to play">
+          <HelpCircle size={20} />
         </Button>
-      </div>
-      <h1 className="text-4xl font-extrabold tracking-wider uppercase">
-        Lexi Clues
-      </h1>
-      <div className="flex items-center gap-2">
         <HintProvider {...hintProps} />
-        <Button variant="ghost" size="icon" onClick={onStatsClick} aria-label="View statistics">
-          <BarChart2 />
+      </div>
+      <h1 className="text-md sm:text-2xl font-extrabold tracking-wider uppercase">
+        WORD SPIN!
+      </h1>
+      <div className="flex items-center gap-1">
+        <Button variant="ghost" size="sm" onClick={onStatsClick} aria-label="View statistics">
+          <BarChart2 size={20} />
         </Button>
+        <ThemeToggle />
       </div>
     </header>
   );

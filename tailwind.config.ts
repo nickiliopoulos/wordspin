@@ -51,6 +51,7 @@ export default {
         correct: 'hsl(var(--correct))',
         present: 'hsl(var(--present))',
         absent: 'hsl(var(--absent))',
+        current: 'hsl(var(--current))',
         chart: {
           '1': 'hsl(var(--chart-1))',
           '2': 'hsl(var(--chart-2))',

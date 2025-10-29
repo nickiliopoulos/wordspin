@@ -22,18 +22,21 @@ const Key = ({
   className?: string;
   children?: React.ReactNode;
 }) => {
-  const statusClasses = {
-    correct: 'bg-correct text-primary-foreground',
-    present: 'bg-present text-accent-foreground',
-    absent: 'bg-absent text-primary-foreground opacity-60',
+  const statusClasses: Record<LetterStatus, string> = {
+    correct: 'bg-correct text-black',
+    present: 'bg-present text-black',
+    absent: 'bg-absent text-black dark:text-primary-foreground',
+    empty: 'bg-secondary text-black dark:text-primary-foreground',
+    typing: 'bg-secondary text-black dark:text-primary-foreground',
+    current: 'bg-current text-black',
   };
 
   return (
     <button
       onClick={() => onClick(char)}
       className={cn(
-        'flex items-center justify-center h-12 sm:h-14 rounded-md font-bold uppercase transition-colors duration-300',
-        'bg-secondary hover:bg-muted focus:bg-muted focus:outline-none focus:ring-2 focus:ring-primary',
+        'flex items-center justify-center h-9 sm:h-10 rounded-md font-bold uppercase transition-colors duration-300',
+        'bg-secondary text-black dark:text-primary-foreground hover:bg-muted focus:bg-muted focus:outline-none focus:ring-2 focus:ring-primary',
         status && statusClasses[status],
         className
       )}
@@ -46,14 +49,15 @@ const Key = ({
 export function Keyboard({ onKeyPress, letterStatuses }: KeyboardProps) {
   const keys = [
     ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-    ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'enter'],
-    ['z', 'x', 'c', 'v', 'b', 'n', 'm', 'backspace'],
+    ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'backspace'],
+    ['z', 'x', 'c', 'v', 'b', 'n', 'm', 'enter'],
   ];
 
   return (
-    <div className="w-full max-w-lg mx-auto space-y-1.5 p-2 sm:p-4">
+    <div className="w-full max-w-lg mx-auto space-y-1 p-1 sm:p-2">
       {keys.map((row, rowIndex) => (
-        <div key={rowIndex} className="flex justify-center gap-1.5">
+        <div key={rowIndex} className="flex justify-center gap-1">
+          {rowIndex === 1 && <div className="flex-[0.5]" />} 
           {row.map((key) => {
             if (key === 'enter') {
               return (
@@ -61,10 +65,10 @@ export function Keyboard({ onKeyPress, letterStatuses }: KeyboardProps) {
                   key={key}
                   char={key}
                   onClick={onKeyPress}
-                  className="px-3 sm:px-4 flex-[1.5] text-xs gap-1"
+                  className="px-2 sm:px-3 flex-[1.5] text-xs gap-1"
                 >
-                  <CornerDownLeft size={16} />
-                  ENTER
+                  <CornerDownLeft size={14} />
+                  <span className="hidden sm:inline">ENTER</span>
                 </Key>
               );
             }
@@ -74,10 +78,10 @@ export function Keyboard({ onKeyPress, letterStatuses }: KeyboardProps) {
                   key={key}
                   char={key}
                   onClick={onKeyPress}
-                  className="px-3 sm:px-4 flex-[1.5] text-xs gap-1"
+                  className="px-2 sm:px-3 flex-[1.5] text-xs gap-1"
                 >
-                  <Delete size={20} />
-                  DELETE
+                  <Delete size={18} />
+                  <span className="hidden sm:inline">DELETE</span>
                 </Key>
               );
             }
@@ -91,6 +95,7 @@ export function Keyboard({ onKeyPress, letterStatuses }: KeyboardProps) {
               />
             );
           })}
+          {rowIndex === 1 && <div className="flex-[0.5]" />}
         </div>
       ))}
     </div>

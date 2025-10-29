@@ -17,15 +17,16 @@ export function GameTile({ letter, status, isFlipped, animationDelay }: GameTile
     correct: 'bg-correct border-correct text-primary-foreground',
     present: 'bg-present border-present text-accent-foreground',
     absent: 'bg-absent border-absent text-primary-foreground',
+    current: 'border-current',
   };
 
   const frontFaceClasses = cn(
     'border-2',
-    status === 'typing' ? tileStyles.typing : tileStyles.empty
+    tileStyles[status]
   );
 
   const backFaceClasses = cn(
-    tileStyles[status === 'typing' || status === 'empty' ? 'absent' : status]
+    tileStyles[status === 'typing' || status === 'empty' || status === 'current' ? 'absent' : status]
   );
   
   return (
@@ -40,7 +41,7 @@ export function GameTile({ letter, status, isFlipped, animationDelay }: GameTile
         <div
           className={cn(
             'absolute inset-0 flex items-center justify-center rounded-md backface-hidden',
-            'text-4xl font-bold uppercase',
+            'text-lg sm:text-2xl font-bold uppercase',
             frontFaceClasses
           )}
         >
@@ -49,7 +50,7 @@ export function GameTile({ letter, status, isFlipped, animationDelay }: GameTile
         <div
           className={cn(
             'absolute inset-0 flex items-center justify-center rounded-md backface-hidden rotate-y-180',
-            'text-4xl font-bold uppercase',
+            'text-lg sm:text-2xl font-bold uppercase',
             backFaceClasses
           )}
         >

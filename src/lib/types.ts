@@ -1,4 +1,4 @@
-export type LetterStatus = 'correct' | 'present' | 'absent' | 'empty' | 'typing';
+export type LetterStatus = 'correct' | 'present' | 'absent' | 'empty' | 'typing' | 'current';
 
 export type GameStats = {
   gamesPlayed: number;

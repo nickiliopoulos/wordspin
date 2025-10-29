@@ -4,6 +4,7 @@ import {
   suggestHelpfulWords as suggestHelpfulWordsFlow,
   type SuggestHelpfulWordsInput,
 } from '@/ai/flows/suggest-helpful-words';
+import { generateDailyWord } from '@/ai/flows/generate-daily-word';
 
 // This server action is a wrapper around the Genkit flow to provide helpful word suggestions.
 export async function suggestHelpfulWords(input: SuggestHelpfulWordsInput) {
@@ -15,4 +16,8 @@ export async function suggestHelpfulWords(input: SuggestHelpfulWordsInput) {
     // but for now, we'll return an empty array on failure.
     return { suggestions: [] };
   }
+}
+
+export async function generate() {
+  return await generateDailyWord();
 }

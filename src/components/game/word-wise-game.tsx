@@ -31,6 +31,18 @@ export function WordWiseGame({ solution }: { solution: string }) {
   const [isEndGameModalOpen, setEndGameModalOpen] = useState(false);
   const [isShakingRow, setShakingRow] = useState(false);
 
+  useEffect(() => {
+    const lastLetter = solution[WORD_LENGTH - 1];
+    
+    // Reveal the last letter to the player
+    const newCorrectLetters = Array(WORD_LENGTH).fill(null);
+    newCorrectLetters[WORD_LENGTH - 1] = lastLetter;
+    setCorrectLettersWithPosition(newCorrectLetters);
+
+    // Update keyboard status for the revealed letter
+    setKeyboardLetterStatuses({ [lastLetter]: 'correct' });
+  }, [solution]);
+
   const handleSubmitGuess = useCallback(() => {
     if (gameState !== 'PLAYING') return;
 
@@ -79,6 +91,7 @@ export function WordWiseGame({ solution }: { solution: string }) {
       setGameState('WON');
       updateStats(true, newGuesses.length);
       setTimeout(() => setEndGameModalOpen(true), (WORD_LENGTH * 100) + 500);
+      return;
     } else if (newGuesses.length === MAX_GUESSES) {
       setGameState('LOST');
       updateStats(false, newGuesses.length);
@@ -121,7 +134,7 @@ export function WordWiseGame({ solution }: { solution: string }) {
   const currentRowIndex = guesses.length;
 
   return (
-    <div className="flex flex-col h-full max-h-[100dvh] w-full">
+    <div className="w-full h-full flex flex-col justify-between">
       <Header
         onHelpClick={() => setHelpModalOpen(true)}
         onStatsClick={() => setStatsModalOpen(true)}
@@ -129,25 +142,31 @@ export function WordWiseGame({ solution }: { solution: string }) {
         keyboardLetterStatuses={keyboardLetterStatuses}
         correctLettersWithPosition={correctLettersWithPosition}
       />
-      <main className="flex-1 flex flex-col items-center justify-center gap-4 py-4">
+      <main className="flex flex-col items-center gap-4 my-4">
         <GameBoard
           guesses={guesses}
           statuses={statuses}
           currentGuess={currentGuess}
           currentRowIndex={currentRowIndex}
           isShakingRow={isShakingRow}
+          correctLettersWithPosition={correctLettersWithPosition}
+          gameState={gameState}
         />
       </main>
       <Keyboard onKeyPress={handleKeyPress} letterStatuses={keyboardLetterStatuses} />
 
       <HelpModal isOpen={isHelpModalOpen} onClose={() => setHelpModalOpen(false)} />
       <StatsModal isOpen={isStatsModalOpen} onClose={() => setStatsModalOpen(false)} stats={stats} />
-      <EndGameModal 
-        isOpen={isEndGameModalOpen}
-        onClose={() => setEndGameModalOpen(false)}
-        gameState={gameState}
-        solution={solution}
-      />
+      {gameState !== 'PLAYING' && (
+        <EndGameModal 
+          isOpen={isEndGameModalOpen}
+          onClose={() => setEndGameModalOpen(false)}
+          gameState={gameState}
+          solution={solution}
+          guesses={guesses}
+          statuses={statuses}
+        />
+      )}
     </div>
   );
 }

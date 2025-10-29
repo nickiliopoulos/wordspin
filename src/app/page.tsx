@@ -1,17 +1,25 @@
-import { generateDailyWord } from '@/ai/flows/generate-daily-word';
+'use client';
+
 import { WordWiseGame } from '@/components/game/word-wise-game';
+import { Toaster } from '@/components/ui/toaster';
+import { useEffect, useState } from 'react';
+import { generate } from './actions';
 
-// This ensures a new word is generated on each visit without caching.
-export const dynamic = 'force-dynamic';
+export default function Home() {
+  const [solution, setSolution] = useState('');
 
-export default async function Home() {
-  // A new word is generated on each page load. In a real-world scenario,
-  // this would be fetched from a database and be the same for all users for a given day.
-  const { word } = await generateDailyWord();
+  useEffect(() => {
+    const getWord = async () => {
+      const { word } = await generate();
+      setSolution(word);
+    };
+    getWord();
+  }, []);
 
   return (
-    <div className="bg-background text-foreground w-full min-h-screen">
-      <WordWiseGame solution={word.toLowerCase()} />
-    </div>
+    <main className="flex flex-col h-full max-h-[100dvh] w-full items-center justify-between p-2">
+      {solution && <WordWiseGame solution={solution} />}
+      <Toaster />
+    </main>
   );
 }
