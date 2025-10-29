@@ -22,7 +22,7 @@ export function Header({ onHelpClick, onStatsClick, ...hintProps }: HeaderProps)
         </Button>
       </div>
       <h1 className="text-4xl font-extrabold tracking-wider uppercase">
-        WordWise
+        Lexi Clues
       </h1>
       <div className="flex items-center gap-2">
         <HintProvider {...hintProps} />
