@@ -12,7 +12,7 @@ type GameTileProps = {
 
 export function GameTile({ letter, status, isFlipped, animationDelay }: GameTileProps) {
   const tileStyles = {
-    empty: 'border-border/20',
+    empty: 'border-border',
     typing: 'border-border animate-pulse',
     correct: 'bg-correct border-correct text-primary-foreground',
     present: 'bg-present border-present text-accent-foreground',
