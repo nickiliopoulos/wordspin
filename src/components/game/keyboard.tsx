@@ -46,8 +46,8 @@ const Key = ({
 export function Keyboard({ onKeyPress, letterStatuses }: KeyboardProps) {
   const keys = [
     ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-    ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
-    ['enter', 'z', 'x', 'c', 'v', 'b', 'n', 'm', 'backspace'],
+    ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'enter'],
+    ['z', 'x', 'c', 'v', 'b', 'n', 'm', 'backspace'],
   ];
 
   return (
