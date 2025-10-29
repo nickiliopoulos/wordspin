@@ -74,9 +74,10 @@ export function Keyboard({ onKeyPress, letterStatuses }: KeyboardProps) {
                   key={key}
                   char={key}
                   onClick={onKeyPress}
-                  className="px-3 sm:px-4 flex-[1.5]"
+                  className="px-3 sm:px-4 flex-[1.5] text-xs gap-1"
                 >
                   <Delete size={20} />
+                  DELETE
                 </Key>
               );
             }
