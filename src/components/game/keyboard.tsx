@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { Delete } from 'lucide-react';
+import { Delete, CornerDownLeft } from 'lucide-react';
 import type { LetterStatus } from '@/lib/types';
 
 type KeyboardProps = {
@@ -61,8 +61,9 @@ export function Keyboard({ onKeyPress, letterStatuses }: KeyboardProps) {
                   key={key}
                   char={key}
                   onClick={onKeyPress}
-                  className="px-3 sm:px-4 flex-[1.5] text-xs"
+                  className="px-3 sm:px-4 flex-[1.5] text-xs gap-1"
                 >
+                  <CornerDownLeft size={16} />
                   ENTER
                 </Key>
               );
