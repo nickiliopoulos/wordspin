@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { Backspace, CornerDownLeft } from 'lucide-react';
+import { Delete, CornerDownLeft } from 'lucide-react';
 import type { LetterStatus } from '@/lib/types';
 
 type KeyboardProps = {
@@ -75,7 +75,7 @@ export function Keyboard({ onKeyPress, letterStatuses }: KeyboardProps) {
                   onClick={onKeyPress}
                   className="px-3 sm:px-4 flex-[1.5]"
                 >
-                  <Backspace size={20} />
+                  <Delete size={20} />
                 </Key>
               );
             }
