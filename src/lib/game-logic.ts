@@ -1,5 +1,6 @@
 import type { LetterStatus } from './types';
 import { WORD_LENGTH } from './constants';
+import words from './words.json';
 
 export function computeGuess(guess: string, solution: string): LetterStatus[] {
   const result: LetterStatus[] = Array(WORD_LENGTH).fill('absent');
@@ -34,3 +35,12 @@ export function computeGuess(guess: string, solution: string): LetterStatus[] {
 
   return result;
 }
+
+/**
+ * Generates the solution word for the day.
+ * @returns {string} The solution word.
+ */
+export const generateSolution = (): string => {
+  const randomIndex = Math.floor(Math.random() * words.words.length);
+  return words.words[randomIndex];
+};

@@ -19,6 +19,7 @@ type EndGameModalProps = {
   solution: string;
   guesses: string[];
   statuses: LetterStatus[][];
+  timeTaken: number | null;
 };
 
 export function EndGameModal({
@@ -28,6 +29,7 @@ export function EndGameModal({
   solution,
   guesses,
   statuses,
+  timeTaken,
 }: EndGameModalProps) {
   const { toast } = useToast();
 
@@ -38,7 +40,13 @@ export function EndGameModal({
   const generateShareText = () => {
     const title = gameState === 'WON' ? 'Congratulations!' : 'Nice Try!';
     const attemptCount = gameState === 'WON' ? guesses.length : 'X';
-    let shareableContent = `Lexi Clues ${attemptCount}/${MAX_GUESSES} - ${title}\n\n`;
+    let shareableContent = `Lexi Clues ${attemptCount}/${MAX_GUESSES}`;
+    if (gameState === 'WON' && timeTaken) {
+        const minutes = Math.floor(timeTaken / 60);
+        const seconds = timeTaken % 60;
+        shareableContent += ` (${minutes}m ${seconds}s)`;
+    }
+    shareableContent += ` - ${title}\n\n`;
     
     if (statuses) {
       shareableContent += statuses
@@ -77,10 +85,15 @@ export function EndGameModal({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-center">
-            {gameState === 'WON' ? 'Congratulations!' : 'Nice Try!'}
+            {gameState === 'WON' ? 'Congratulations!' : 'Game Over'}
           </DialogTitle>
           <DialogDescription className="text-center pt-2">
             The word was: <strong className="uppercase font-bold text-primary">{solution}</strong>
+            {gameState === 'WON' && timeTaken !== null && (
+                <div className="mt-2">
+                    You solved it in {Math.floor(timeTaken / 60)}m {timeTaken % 60}s!
+                </div>
+            )}
           </DialogDescription>
         </DialogHeader>
         <div className="flex justify-center pt-4 gap-4">

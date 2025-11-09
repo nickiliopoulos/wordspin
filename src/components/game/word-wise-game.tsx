@@ -14,6 +14,7 @@ import { StatsModal } from './stats-modal';
 import { EndGameModal } from './end-game-modal';
 
 type GameState = 'PLAYING' | 'WON' | 'LOST';
+const GAME_DURATION = 180; // 3 minutes
 
 export function WordWiseGame({ solution }: { solution: string }) {
   const { toast } = useToast();
@@ -25,6 +26,8 @@ export function WordWiseGame({ solution }: { solution: string }) {
   const [gameState, setGameState] = useState<GameState>('PLAYING');
   const [keyboardLetterStatuses, setKeyboardLetterStatuses] = useState<{ [key: string]: LetterStatus }>({});
   const [correctLettersWithPosition, setCorrectLettersWithPosition] = useState<(string|null)[]>(Array(WORD_LENGTH).fill(null));
+  const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
+  const [timeTaken, setTimeTaken] = useState<number | null>(null);
 
   const [isHelpModalOpen, setHelpModalOpen] = useState(false);
   const [isStatsModalOpen, setStatsModalOpen] = useState(false);
@@ -32,16 +35,22 @@ export function WordWiseGame({ solution }: { solution: string }) {
   const [isShakingRow, setShakingRow] = useState(false);
 
   useEffect(() => {
-    const lastLetter = solution[WORD_LENGTH - 1];
-    
-    // Reveal the last letter to the player
-    const newCorrectLetters = Array(WORD_LENGTH).fill(null);
-    newCorrectLetters[WORD_LENGTH - 1] = lastLetter;
-    setCorrectLettersWithPosition(newCorrectLetters);
-
-    // Update keyboard status for the revealed letter
-    setKeyboardLetterStatuses({ [lastLetter]: 'correct' });
-  }, [solution]);
+    if (gameState === 'PLAYING') {
+      const timer = setInterval(() => {
+        setTimeLeft((prevTime) => {
+          if (prevTime <= 1) {
+            clearInterval(timer);
+            setGameState('LOST');
+            updateStats(false, guesses.length);
+            setTimeout(() => setEndGameModalOpen(true), 500);
+            return 0;
+          }
+          return prevTime - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+  }, [gameState, guesses.length, updateStats]);
 
   const handleSubmitGuess = useCallback(() => {
     if (gameState !== 'PLAYING') return;
@@ -62,12 +71,11 @@ export function WordWiseGame({ solution }: { solution: string }) {
     const newStatuses = computeGuess(currentGuess, solution);
     setStatuses(prev => [...prev, newStatuses]);
 
-    // Update keyboard statuses
     const newKeyboardStatuses = { ...keyboardLetterStatuses };
     currentGuess.split('').forEach((letter, index) => {
         const status = newStatuses[index];
         const currentStatus = newKeyboardStatuses[letter];
-        if (currentStatus !== 'correct') { // Don't downgrade from correct
+        if (currentStatus !== 'correct') {
             if (status === 'correct' || currentStatus !== 'present') {
                 newKeyboardStatuses[letter] = status;
             }
@@ -75,7 +83,6 @@ export function WordWiseGame({ solution }: { solution: string }) {
     });
     setKeyboardLetterStatuses(newKeyboardStatuses);
 
-    // Update known correct letters for hints
     const newCorrectLetters = [...correctLettersWithPosition];
     currentGuess.split('').forEach((letter, index) => {
         if (newStatuses[index] === 'correct') {
@@ -86,8 +93,9 @@ export function WordWiseGame({ solution }: { solution: string }) {
 
     setCurrentGuess('');
     
-    // Check for win/loss
     if (currentGuess === solution) {
+      const time = GAME_DURATION - timeLeft;
+      setTimeTaken(time);
       setGameState('WON');
       updateStats(true, newGuesses.length);
       setTimeout(() => setEndGameModalOpen(true), (WORD_LENGTH * 100) + 500);
@@ -97,7 +105,7 @@ export function WordWiseGame({ solution }: { solution: string }) {
       updateStats(false, newGuesses.length);
       setTimeout(() => setEndGameModalOpen(true), (WORD_LENGTH * 100) + 500);
     }
-  }, [currentGuess, guesses, gameState, solution, toast, updateStats, keyboardLetterStatuses, correctLettersWithPosition]);
+  }, [currentGuess, guesses, gameState, solution, toast, updateStats, keyboardLetterStatuses, correctLettersWithPosition, timeLeft]);
 
   const handleKeyPress = useCallback((key: string) => {
     if (gameState !== 'PLAYING') return;
@@ -141,6 +149,7 @@ export function WordWiseGame({ solution }: { solution: string }) {
         guesses={guesses}
         keyboardLetterStatuses={keyboardLetterStatuses}
         correctLettersWithPosition={correctLettersWithPosition}
+        timeLeft={timeLeft}
       />
       <main className="flex flex-col items-center gap-4 my-4">
         <GameBoard
@@ -165,6 +174,7 @@ export function WordWiseGame({ solution }: { solution: string }) {
           solution={solution}
           guesses={guesses}
           statuses={statuses}
+          timeTaken={timeTaken}
         />
       )}
     </div>
