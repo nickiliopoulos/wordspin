@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useGameStats } from '@/hooks/use-game-stats';
+import { useScore } from '@/hooks/use-score';
+import { useCoins } from '@/hooks/use-coins';
 import { computeGuess } from '@/lib/game-logic';
 import { MAX_GUESSES, WORD_LENGTH } from '@/lib/constants';
 import type { LetterStatus } from '@/lib/types';
@@ -19,6 +21,8 @@ const GAME_DURATION = 180; // 3 minutes
 export function WordWiseGame({ solution }: { solution: string }) {
   const { toast } = useToast();
   const { stats, updateStats } = useGameStats();
+  const { score, updateScore } = useScore();
+  const { coins, updateCoins } = useCoins();
 
   const [guesses, setGuesses] = useState<string[]>([]);
   const [statuses, setStatuses] = useState<LetterStatus[][]>([]);
@@ -28,6 +32,9 @@ export function WordWiseGame({ solution }: { solution: string }) {
   const [correctLettersWithPosition, setCorrectLettersWithPosition] = useState<(string|null)[]>(Array(WORD_LENGTH).fill(null));
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
   const [timeTaken, setTimeTaken] = useState<number | null>(null);
+  const [pointsEarned, setPointsEarned] = useState<number | null>(null);
+  const [coinsEarned, setCoinsEarned] = useState<number | null>(null);
+  const [timerActive, setTimerActive] = useState(false);
 
   const [isHelpModalOpen, setHelpModalOpen] = useState(false);
   const [isStatsModalOpen, setStatsModalOpen] = useState(false);
@@ -35,7 +42,7 @@ export function WordWiseGame({ solution }: { solution: string }) {
   const [isShakingRow, setShakingRow] = useState(false);
 
   useEffect(() => {
-    if (gameState === 'PLAYING') {
+    if (gameState === 'PLAYING' && timerActive) {
       const timer = setInterval(() => {
         setTimeLeft((prevTime) => {
           if (prevTime <= 1) {
@@ -50,7 +57,7 @@ export function WordWiseGame({ solution }: { solution: string }) {
       }, 1000);
       return () => clearInterval(timer);
     }
-  }, [gameState, guesses.length, updateStats]);
+  }, [gameState, timerActive, guesses.length, updateStats]);
 
   const handleSubmitGuess = useCallback(() => {
     if (gameState !== 'PLAYING') return;
@@ -65,6 +72,11 @@ export function WordWiseGame({ solution }: { solution: string }) {
       return;
     }
     
+    // Start the timer on the first guess
+    if (!timerActive) {
+      setTimerActive(true);
+    }
+
     const newGuesses = [...guesses, currentGuess];
     setGuesses(newGuesses);
     
@@ -96,6 +108,15 @@ export function WordWiseGame({ solution }: { solution: string }) {
     if (currentGuess === solution) {
       const time = GAME_DURATION - timeLeft;
       setTimeTaken(time);
+      
+      const points = timeLeft * (MAX_GUESSES + 1 - newGuesses.length);
+      setPointsEarned(points);
+      updateScore(points);
+
+      const numCoins = MAX_GUESSES + 1 - newGuesses.length;
+      setCoinsEarned(numCoins);
+      updateCoins(numCoins);
+
       setGameState('WON');
       updateStats(true, newGuesses.length);
       setTimeout(() => setEndGameModalOpen(true), (WORD_LENGTH * 100) + 500);
@@ -105,7 +126,7 @@ export function WordWiseGame({ solution }: { solution: string }) {
       updateStats(false, newGuesses.length);
       setTimeout(() => setEndGameModalOpen(true), (WORD_LENGTH * 100) + 500);
     }
-  }, [currentGuess, guesses, gameState, solution, toast, updateStats, keyboardLetterStatuses, correctLettersWithPosition, timeLeft]);
+  }, [currentGuess, guesses, gameState, solution, toast, updateStats, keyboardLetterStatuses, correctLettersWithPosition, timeLeft, updateScore, updateCoins, timerActive]);
 
   const handleKeyPress = useCallback((key: string) => {
     if (gameState !== 'PLAYING') return;
@@ -151,6 +172,10 @@ export function WordWiseGame({ solution }: { solution: string }) {
         correctLettersWithPosition={correctLettersWithPosition}
         timeLeft={timeLeft}
       />
+       <div className="w-full max-w-lg mx-auto flex justify-end pr-2 gap-4">
+        <div><span className="font-bold">🚨 Score:</span> {score}</div>
+        <div><span className="font-bold">🪙 Coins:</span> {coins}</div>
+      </div>
       <main className="flex flex-col items-center gap-4 my-4">
         <GameBoard
           guesses={guesses}
@@ -175,6 +200,8 @@ export function WordWiseGame({ solution }: { solution: string }) {
           guesses={guesses}
           statuses={statuses}
           timeTaken={timeTaken}
+          pointsEarned={pointsEarned}
+          coinsEarned={coinsEarned}
         />
       )}
     </div>

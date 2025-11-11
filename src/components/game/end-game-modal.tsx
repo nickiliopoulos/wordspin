@@ -20,6 +20,8 @@ type EndGameModalProps = {
   guesses: string[];
   statuses: LetterStatus[][];
   timeTaken: number | null;
+  pointsEarned: number | null;
+  coinsEarned: number | null;
 };
 
 export function EndGameModal({
@@ -30,6 +32,8 @@ export function EndGameModal({
   guesses,
   statuses,
   timeTaken,
+  pointsEarned,
+  coinsEarned,
 }: EndGameModalProps) {
   const { toast } = useToast();
 
@@ -92,6 +96,16 @@ export function EndGameModal({
             {gameState === 'WON' && timeTaken !== null && (
                 <div className="mt-2">
                     You solved it in {Math.floor(timeTaken / 60)}m {timeTaken % 60}s!
+                </div>
+            )}
+            {gameState === 'WON' && pointsEarned !== null && (
+                <div className="mt-2 font-bold">
+                    🚨 You earned {pointsEarned} points!
+                </div>
+            )}
+            {gameState === 'WON' && coinsEarned !== null && (
+                <div className="mt-2 font-bold">
+                    🪙 You earned {coinsEarned} coins!
                 </div>
             )}
           </DialogDescription>

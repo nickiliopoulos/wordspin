@@ -23,17 +23,21 @@ export function GameRow({ guess, statuses, isSubmitted, isCurrent, isShaking, co
       isShaking && 'animate-shake'
     )}>
       {tiles.map((_, i) => {
-        const letter = isCurrent ? correctLettersWithPosition[i] || (guess ? guess[i] : undefined) : (guess ? guess[i] : undefined);
-        const status = statuses
-          ? statuses[i]
-          : isCurrent
-            ? correctLettersWithPosition[i]
-              ? 'correct'
-              : guess.length > i
-                ? 'typing'
-                : 'empty'
-            : 'empty';
-        const isFlipped = (isSubmitted && !!statuses) || (isCurrent && !!correctLettersWithPosition[i]);
+        let letter: string | undefined = guess?.[i];
+        let status: LetterStatus = 'empty';
+
+        if (isSubmitted) {
+          status = statuses?.[i] ?? 'empty';
+        } else if (isCurrent) {
+          if (letter) {
+            status = 'typing';
+          } else if (correctLettersWithPosition[i]) {
+            letter = correctLettersWithPosition[i] ?? undefined;
+            status = 'correct';
+          }
+        }
+        
+        const isFlipped = (isSubmitted && !!statuses) || status === 'correct';
 
         return (
           <div key={i} className="aspect-square">
